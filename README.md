@@ -58,6 +58,7 @@ Limitações da avaliação atual:
 referência, sem informar o modo ao corretor. Com RAG, verifica também se tudo o que
 foi afirmado está nos trechos recuperados. Os números da última execução estão em
 [docs/resultados.md](docs/resultados.md).
+As perguntas, respostas e correções estão em [docs/respostas.md](docs/respostas.md).
 
 ## Uso de IA
 
