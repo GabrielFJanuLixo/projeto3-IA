@@ -1,8 +1,8 @@
 """Lê os arquivos de entrada: os chunks da ingestão e as perguntas de avaliação."""
 import json
 
-from kicks_rag.config import DIR_CHUNKS, PERGUNTAS
-from kicks_rag.esquemas.document import DocumentChunk, Topic
+from ingestao.documento import DocumentChunk, Topic
+from rag.config import DIR_CHUNKS, PERGUNTAS
 
 
 def _titulos(topicos: list[Topic]) -> list[str]:
@@ -41,6 +41,6 @@ def carregar_chunks(pasta=DIR_CHUNKS) -> list[dict]:
 
 
 def carregar_perguntas() -> list[dict]:
-    """Devolve [{pergunta, paginas, referencia}] de eval/perguntas.jsonl."""
+    """Devolve [{pergunta, paginas, referencia}] de avaliacao/perguntas.jsonl."""
     linhas = PERGUNTAS.read_text(encoding="utf-8").splitlines()
     return [json.loads(l) for l in linhas if l.strip()]

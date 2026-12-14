@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
-from kicks_rag.config import (DIMENSAO, DIR_INDICE, MODELO_EMBEDDING, MODELO_LLM,
+from rag.config import (DIMENSAO, DIR_INDICE, MODELO_EMBEDDING, MODELO_LLM,
                               RAIZ, TAMANHO_LOTE)
 
 CACHE = DIR_INDICE / "cache_embeddings.npz"

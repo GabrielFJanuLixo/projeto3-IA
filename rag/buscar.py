@@ -4,10 +4,10 @@ uso: poetry run task search "como trocar o pneu?" [--indice hnsw] [-k 5]
 """
 import argparse
 
-from kicks_rag import indices
-from kicks_rag.config import K_PADRAO
-from kicks_rag.gemini import embed_consulta
-from kicks_rag.leitura import carregar_chunks
+from rag import indices
+from rag.config import K_PADRAO
+from rag.gemini import embed_consulta
+from rag.leitura import carregar_chunks
 
 
 def recuperar(pergunta, indice, chunks, k=K_PADRAO):

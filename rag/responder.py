@@ -5,11 +5,11 @@ uso: poetry run task ask "qual óleo usar no motor?" [--indice hnsw] [-k 5]
 import argparse
 import time
 
-from kicks_rag import indices
-from kicks_rag.buscar import recuperar
-from kicks_rag.config import K_PADRAO
-from kicks_rag.gemini import gerar
-from kicks_rag.leitura import carregar_chunks
+from rag import indices
+from rag.buscar import recuperar
+from rag.config import K_PADRAO
+from rag.gemini import gerar
+from rag.leitura import carregar_chunks
 
 PROMPT_RAG = """Você responde dúvidas sobre o Nissan Kicks usando APENAS os trechos do manual abaixo.
 Cite a página entre colchetes, ex.: [pág. 41]. Se a resposta não estiver nos trechos, diga que não encontrou.

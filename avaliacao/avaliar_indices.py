@@ -14,10 +14,10 @@ import time
 import faiss
 import numpy as np
 
-from kicks_rag import indices
-from kicks_rag.config import DIR_RESULTADOS, K_PADRAO
-from kicks_rag.gemini import embed_consulta
-from kicks_rag.leitura import carregar_chunks, carregar_perguntas
+from rag import indices
+from rag.config import DIR_RESULTADOS, K_PADRAO
+from rag.gemini import embed_consulta
+from rag.leitura import carregar_chunks, carregar_perguntas
 
 REPETICOES = 200
 VARIACOES = {

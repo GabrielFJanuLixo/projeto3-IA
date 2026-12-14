@@ -4,7 +4,6 @@ __pycache__/
 .env
 .pytest_cache/
 .ruff_cache/
-dados/processados/
 dados/chunks/
 dados/indices/
 dados/resultados/

@@ -11,7 +11,7 @@ import math
 
 import faiss
 
-from kicks_rag.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
+from rag.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
                               HNSW_M, IVF_NPROBE, MODELO_EMBEDDING, PQ_M)
 
 TIPOS = ("flat", "ivf", "hnsw", "ivfpq")

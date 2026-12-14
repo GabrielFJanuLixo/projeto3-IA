@@ -19,16 +19,12 @@ dependencies = [
 ]
 
 [tool.poetry]
-packages = [{ include = "kicks_rag", from = "src" }]
+package-mode = false
 
 [tool.taskipy.tasks]
-ingest = "python -m kicks_rag.ingestao"
-index = "python -m kicks_rag.indexar"
-search = "python -m kicks_rag.buscar"
-ask = "python -m kicks_rag.rag"
-benchmark = "python -m kicks_rag.avaliar_indices"
-evaluate = "python -m kicks_rag.avaliar_respostas"
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+ingest = "python -m ingestao.chunk"
+index = "python -m rag.indexar"
+search = "python -m rag.buscar"
+ask = "python -m rag.responder"
+benchmark = "python -m avaliacao.avaliar_indices"
+evaluate = "python -m avaliacao.avaliar_respostas"

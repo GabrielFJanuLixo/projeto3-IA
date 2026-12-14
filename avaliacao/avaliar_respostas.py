@@ -1,6 +1,6 @@
 """AVALIAÇÃO 2: respostas com e sem RAG, corrigidas por um segundo modelo.
 
-O corretor compara cada resposta com a referência de eval/perguntas.jsonl sem ser
+O corretor compara cada resposta com a referência de avaliacao/perguntas.jsonl sem ser
 informado do modo (as citações de página são removidas antes).
 
 correta = 1, parcial = 0,5, incorreta = 0
@@ -18,11 +18,11 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from kicks_rag import indices
-from kicks_rag.config import DIR_DOCS, DIR_RESULTADOS, K_PADRAO, MODELO_JUIZ
-from kicks_rag.gemini import gerar_json
-from kicks_rag.leitura import carregar_chunks, carregar_perguntas
-from kicks_rag.rag import responder_com_rag, responder_sem_rag
+from rag import indices
+from rag.config import DIR_AVALIACAO, DIR_RESULTADOS, K_PADRAO, MODELO_JUIZ
+from rag.gemini import gerar_json
+from rag.leitura import carregar_chunks, carregar_perguntas
+from rag.responder import responder_com_rag, responder_sem_rag
 
 NOTAS = {"correta": 1.0, "parcial": 0.5, "incorreta": 0.0}
 CAMPOS = ["pergunta", "modo", "veredito", "contradiz", "fiel", "latencia_s",
@@ -155,8 +155,8 @@ def main():
 
     print(f"\níndice={a.indice} k={a.k}")
     imprimir_resumo(linhas)
-    exportar_markdown(linhas, perguntas, DIR_DOCS / "respostas.md")
-    print(f"detalhes em {saida} e docs/respostas.md")
+    exportar_markdown(linhas, perguntas, DIR_AVALIACAO / "respostas.md")
+    print(f"detalhes em {saida} e avaliacao/respostas.md")
 
 
 if __name__ == "__main__":

@@ -5,12 +5,13 @@ Para mudar um experimento, mude aqui.
 from pathlib import Path
 
 # Caminhos
-RAIZ = Path(__file__).resolve().parents[2]
+RAIZ = Path(__file__).resolve().parents[1]
+DIR_PDF = RAIZ / "dados"                        # PDFs de entrada
 DIR_CHUNKS = RAIZ / "dados" / "chunks"          # saída da ingestão
 DIR_INDICE = RAIZ / "dados" / "indices"         # índices e cache de embeddings
 DIR_RESULTADOS = RAIZ / "dados" / "resultados"  # CSVs das avaliações
-DIR_DOCS = RAIZ / "docs"
-PERGUNTAS = RAIZ / "eval" / "perguntas.jsonl"
+DIR_AVALIACAO = RAIZ / "avaliacao"             # perguntas e respostas
+PERGUNTAS = DIR_AVALIACAO / "perguntas.jsonl"
 
 # Modelos do Gemini
 MODELO_EMBEDDING = "gemini-embedding-2"

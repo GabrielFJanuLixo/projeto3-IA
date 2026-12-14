@@ -8,10 +8,10 @@ import time
 
 import faiss
 
-from kicks_rag import indices
-from kicks_rag.config import DIR_INDICE
-from kicks_rag.gemini import embed_documentos
-from kicks_rag.leitura import carregar_chunks
+from rag import indices
+from rag.config import DIR_INDICE
+from rag.gemini import embed_documentos
+from rag.leitura import carregar_chunks
 
 
 def main():
