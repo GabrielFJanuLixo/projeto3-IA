@@ -32,6 +32,24 @@ do sumário, sem metadados de seção. Para usar outras pastas, informe
 `dados/indices/` os índices FAISS FLAT, IVF, HNSW e IVF-PQ. Os embeddings ficam
 em cache, então uma nova execução só envia à API o que mudou.
 
+## Busca, RAG e avaliação
+
+```bash
+poetry run task search "como trocar o pneu?"     # só recuperação
+poetry run task ask "qual óleo usar no motor?"   # resposta com e sem RAG
+poetry run task benchmark                        # dados/resultados/benchmark.csv
+```
+
+`search` e `ask` aceitam `--indice flat|ivf|hnsw|ivfpq` e `-k`. O LLM é o
+`gemini-3.8-flash`. O benchmark mede recall@k contra o FLAT, hit@k, MRR, latência
+da busca e tamanho do índice, variando `nprobe` e `efSearch`.
+
+Limitações da avaliação atual:
+
+- O gabarito (`eval/perguntas.jsonl`, 14 perguntas) foi montado com auxílio de IA,
+  e três entradas foram ampliadas depois de ver resultados. Precisa de revisão do grupo.
+- A qualidade das respostas com e sem RAG ainda não é avaliada em lote.
+
 ## Uso de IA
 
-A indexação foi escrita com auxílio do Claude Code (declarar no relatório).
+A indexação, a RAG e a avaliação foram escritas com auxílio do Claude Code (declarar no relatório).
