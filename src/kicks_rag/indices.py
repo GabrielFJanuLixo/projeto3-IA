@@ -1,12 +1,18 @@
-"""Construção, gravação e leitura dos índices FAISS."""
+"""Os quatro índices FAISS: como são criados, gravados, lidos e consultados.
+
+flat    compara a pergunta com todos os vetores (exato, é a referência)
+ivf     agrupa os vetores e procura só nos grupos mais próximos
+hnsw    grafo de vizinhos em camadas
+ivfpq   ivf com os vetores comprimidos
+"""
 import hashlib
 import json
 import math
 
 import faiss
 
-from kicks_rag.indexacao.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
-                    HNSW_M, IVF_NPROBE, MODELO_EMBEDDING, PQ_M)
+from kicks_rag.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
+                              HNSW_M, IVF_NPROBE, MODELO_EMBEDDING, PQ_M)
 
 TIPOS = ("flat", "ivf", "hnsw", "ivfpq")
 IP = faiss.METRIC_INNER_PRODUCT
@@ -44,18 +50,18 @@ def construir(tipo, vetores):
     return indice
 
 
-def assinatura(chunks):
+def _assinatura(chunks):
     """Muda se os chunks mudarem, para nunca consultar um índice velho."""
     base = json.dumps([[c["id"], c["text"], c["section"]] for c in chunks], ensure_ascii=False)
     return hashlib.sha1(base.encode()).hexdigest()
 
 
-def salvar(indices, chunks):
-    DIR_INDICE.mkdir(exist_ok=True)
-    for tipo, indice in indices.items():
+def salvar(prontos, chunks):
+    DIR_INDICE.mkdir(parents=True, exist_ok=True)
+    for tipo, indice in prontos.items():
         faiss.write_index(indice, str(DIR_INDICE / f"{tipo}.faiss"))
     meta = {"modelo": MODELO_EMBEDDING, "dimensao": DIMENSAO, "n": len(chunks),
-            "assinatura": assinatura(chunks)}
+            "assinatura": _assinatura(chunks)}
     (DIR_INDICE / "meta.json").write_text(json.dumps(meta, indent=2))
 
 
@@ -64,11 +70,12 @@ def carregar(tipo, chunks):
     if not meta_path.exists():
         raise SystemExit("Índice não encontrado. Rode: poetry run task index")
     meta = json.loads(meta_path.read_text())
-    if (meta["assinatura"], meta["modelo"], meta["dimensao"]) != (assinatura(chunks), MODELO_EMBEDDING, DIMENSAO):
+    if (meta["assinatura"], meta["modelo"], meta["dimensao"]) != (_assinatura(chunks), MODELO_EMBEDDING, DIMENSAO):
         raise SystemExit("Índice desatualizado. Rode: poetry run task index")
     return faiss.read_index(str(DIR_INDICE / f"{tipo}.faiss"))
 
 
-def buscar(indice, consulta, chunks, k):
-    notas, posicoes = indice.search(consulta, k)
+def mais_proximos(indice, vetor, chunks, k):
+    """Devolve [(similaridade, chunk)] do mais parecido para o menos."""
+    notas, posicoes = indice.search(vetor, k)
     return [(float(s), chunks[i]) for s, i in zip(notas[0], posicoes[0]) if i >= 0]

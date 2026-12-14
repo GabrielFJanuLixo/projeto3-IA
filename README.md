@@ -7,6 +7,8 @@ manual público do Nissan Kicks 2024/2025. O projeto vai comparar estratégias
 de busca vetorial e avaliar recuperação, qualidade das respostas e latência,
 incluindo uma referência de respostas sem RAG.
 
+Para entender como o código está organizado, leia o [guia do código](docs/codigo.md).
+
 ## Requisitos
 
 - Python 3.11 ou superior

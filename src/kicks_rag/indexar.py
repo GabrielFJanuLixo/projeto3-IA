@@ -1,4 +1,6 @@
-"""Gera os embeddings dos chunks e cria os quatro índices.
+"""ETAPA 2: chunks -> embeddings -> índices.
+
+Entrada: dados/chunks/*.json     Saída: dados/indices/
 
 uso: poetry run task index
 """
@@ -6,14 +8,14 @@ import time
 
 import faiss
 
-from kicks_rag.indexacao import chunks as modulo_chunks
-from kicks_rag.indexacao import indices
-from kicks_rag.indexacao.config import DIR_INDICE
-from kicks_rag.indexacao.embeddings import embed_documentos
+from kicks_rag import indices
+from kicks_rag.config import DIR_INDICE
+from kicks_rag.gemini import embed_documentos
+from kicks_rag.leitura import carregar_chunks
 
 
 def main():
-    chunks = modulo_chunks.carregar()
+    chunks = carregar_chunks()
     vetores = embed_documentos(chunks)
     prontos = {}
     for tipo in indices.TIPOS:

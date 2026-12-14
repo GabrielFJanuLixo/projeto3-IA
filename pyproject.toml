@@ -23,11 +23,11 @@ packages = [{ include = "kicks_rag", from = "src" }]
 
 [tool.taskipy.tasks]
 ingest = "python -m kicks_rag.ingestao"
-index = "python -m kicks_rag.indexacao"
-search = "python -m kicks_rag.busca"
+index = "python -m kicks_rag.indexar"
+search = "python -m kicks_rag.buscar"
 ask = "python -m kicks_rag.rag"
-benchmark = "python -m kicks_rag.avaliacao"
-evaluate = "python -m kicks_rag.avaliacao.respostas"
+benchmark = "python -m kicks_rag.avaliar_indices"
+evaluate = "python -m kicks_rag.avaliar_respostas"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

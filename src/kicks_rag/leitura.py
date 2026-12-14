@@ -1,8 +1,8 @@
-"""Lê os chunks gerados por kicks_rag.ingestao (dados/chunks/*.json)."""
+"""Lê os arquivos de entrada: os chunks da ingestão e as perguntas de avaliação."""
 import json
 
+from kicks_rag.config import DIR_CHUNKS, PERGUNTAS
 from kicks_rag.esquemas.document import DocumentChunk, Topic
-from kicks_rag.indexacao.config import DIR_CHUNKS
 
 
 def _titulos(topicos: list[Topic]) -> list[str]:
@@ -14,7 +14,7 @@ def _titulos(topicos: list[Topic]) -> list[str]:
     return nomes
 
 
-def carregar(pasta=DIR_CHUNKS) -> list[dict]:
+def carregar_chunks(pasta=DIR_CHUNKS) -> list[dict]:
     """Devolve [{id, text, source, page, section}], na ordem dos arquivos."""
     arquivos = sorted(pasta.glob("*.json"))
     if not arquivos:
@@ -38,3 +38,9 @@ def carregar(pasta=DIR_CHUNKS) -> list[dict]:
     if not chunks:
         raise SystemExit(f"Os arquivos em {pasta} não têm texto")
     return chunks
+
+
+def carregar_perguntas() -> list[dict]:
+    """Devolve [{pergunta, paginas, referencia}] de eval/perguntas.jsonl."""
+    linhas = PERGUNTAS.read_text(encoding="utf-8").splitlines()
+    return [json.loads(l) for l in linhas if l.strip()]
