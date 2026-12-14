@@ -3,6 +3,7 @@ import os
 import time
 from functools import lru_cache
 
+import numpy as np
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
@@ -42,6 +43,12 @@ def embed_textos(textos):
     if len(r.embeddings) != len(textos):
         raise RuntimeError(f"pedi {len(textos)} embeddings, vieram {len(r.embeddings)}")
     return [e.values for e in r.embeddings]
+
+
+def embed_normalizados(textos):
+    """Normaliza os vetores para usar produto interno como similaridade cosseno."""
+    vetores = np.array(embed_textos(textos), dtype="float32")
+    return vetores / np.linalg.norm(vetores, axis=1, keepdims=True)
 
 
 def gerar(prompt):

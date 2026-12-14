@@ -1,6 +1,10 @@
 """Recuperação dos chunks mais próximos de uma pergunta."""
-from busca.embeddings import embed_consulta
+from integracoes.gemini import embed_normalizados
 from config import K_PADRAO
+
+
+def embed_consulta(pergunta):
+    return embed_normalizados([f"task: question answering | query: {pergunta}"])
 
 
 def mais_proximos(indice, vetor, chunks, k):

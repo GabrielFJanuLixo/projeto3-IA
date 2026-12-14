@@ -19,14 +19,10 @@ ingestao/
   __main__.py              comandos chunks e indexar
   pdf.py                   extração do texto, tópicos e chunking por página
   chunks.py                gravação, leitura e normalização dos chunks JSON
-  embeddings.py            embeddings dos documentos em lotes
-  cache.py                 persistência do cache de embeddings em NPZ
-  indices.py               construção dos índices FAISS FLAT e IVF
-  indexacao.py              coordenação dos embeddings e criação dos índices
+  indexacao.py              embeddings em lotes, cache e construção dos índices
 busca/
   __main__.py              comando de busca
-  embeddings.py            preparação do embedding da pergunta
-  recuperacao.py            consulta aos índices e recuperação dos chunks
+  recuperacao.py            embedding da pergunta e recuperação dos chunks
 rag/
   __main__.py              comando de perguntas e respostas
   responder.py             prompts e geração de respostas com e sem RAG
@@ -34,13 +30,11 @@ avaliacao/
   __main__.py              comandos indices e respostas
   indices.py               métricas e comparação dos índices FLAT e IVF
   respostas.py             correção e fidelidade das respostas
-  relatorios.py            CSV, Markdown e apresentação dos resultados
-  leitura.py               leitura das perguntas dos experimentos
+  relatorios.py            leitura das perguntas, CSV, Markdown e resumos
   perguntas.jsonl          perguntas, páginas esperadas e referências
   respostas.md             respostas e correções da última execução
 integracoes/
-  gemini.py                conexão, tentativas e chamadas à API
-  embeddings.py            geração e normalização de vetores compartilhada
+  gemini.py                chamadas à API e geração dos embeddings normalizados
   indices.py               gravação, carregamento e validação dos índices FAISS
 esquemas/
   documento.py             modelos de chunks, páginas e tópicos
@@ -51,7 +45,9 @@ enunciado/             enunciado do projeto
 
 A ingestão usa a persistência compartilhada para salvar os índices; a busca, o
 RAG e a avaliação usam essa mesma integração para carregar os índices prontos.
-A geração de vetores normalizados é compartilhada entre documentos e perguntas.
+A geração de vetores normalizados em `integracoes/gemini.py` é compartilhada
+entre documentos e perguntas. Lotes e cache ficam junto da indexação, em
+`ingestao/indexacao.py`.
 
 Os comandos Taskipy apontam para os pontos de entrada dos pacotes:
 

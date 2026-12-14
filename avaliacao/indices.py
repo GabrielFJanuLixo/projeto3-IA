@@ -5,7 +5,7 @@ import faiss
 import numpy as np
 
 from integracoes import indices as repositorio
-from busca.embeddings import embed_consulta
+from busca.recuperacao import embed_consulta
 
 
 REPETICOES = 200

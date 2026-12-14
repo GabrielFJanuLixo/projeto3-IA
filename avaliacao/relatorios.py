@@ -1,10 +1,11 @@
-"""Exportação CSV/Markdown e apresentação dos resultados dos experimentos."""
+"""Leitura das perguntas, exportação e apresentação dos resultados."""
 import csv
+import json
 import re
 import statistics
 from contextlib import contextmanager
 
-from config import MODELO_JUIZ
+from config import MODELO_JUIZ, PERGUNTAS
 
 
 NOTAS = {"correta": 1.0, "parcial": 0.5, "incorreta": 0.0}
@@ -12,6 +13,12 @@ NOTAS = {"correta": 1.0, "parcial": 0.5, "incorreta": 0.0}
 
 CAMPOS = ["pergunta", "modo", "veredito", "contradiz", "fiel", "latencia_s",
           "paginas", "justificativa", "sem_apoio", "resposta"]
+
+
+def carregar_perguntas() -> list[dict]:
+    """Devolve [{pergunta, paginas, referencia}] de avaliacao/perguntas.jsonl."""
+    linhas = PERGUNTAS.read_text(encoding="utf-8").splitlines()
+    return [json.loads(l) for l in linhas if l.strip()]
 
 
 def exportar_markdown(linhas, perguntas, destino):

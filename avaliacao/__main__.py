@@ -6,8 +6,7 @@ from config import DIR_AVALIACAO, DIR_RESULTADOS, K_PADRAO, TIPOS_INDICE
 
 def avaliar_indices(args):
     from avaliacao.indices import comparar_indices
-    from avaliacao.leitura import carregar_perguntas
-    from avaliacao.relatorios import imprimir_benchmark, salvar_benchmark
+    from avaliacao.relatorios import carregar_perguntas, imprimir_benchmark, salvar_benchmark
     from ingestao.chunks import carregar_chunks
 
     chunks = carregar_chunks()
@@ -19,8 +18,9 @@ def avaliar_indices(args):
 
 
 def avaliar_respostas(args):
-    from avaliacao.leitura import carregar_perguntas
-    from avaliacao.relatorios import CAMPOS, exportar_markdown, imprimir_resumo, registro_csv
+    from avaliacao.relatorios import (
+        CAMPOS, carregar_perguntas, exportar_markdown, imprimir_resumo, registro_csv,
+    )
     from avaliacao.respostas import avaliar_pergunta
     from integracoes.indices import carregar
     from ingestao.chunks import carregar_chunks
