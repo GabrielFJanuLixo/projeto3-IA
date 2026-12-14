@@ -38,6 +38,7 @@ em cache, então uma nova execução só envia à API o que mudou.
 poetry run task search "como trocar o pneu?"     # só recuperação
 poetry run task ask "qual óleo usar no motor?"   # resposta com e sem RAG
 poetry run task benchmark                        # dados/resultados/benchmark.csv
+poetry run task evaluate                         # dados/resultados/respostas.csv
 ```
 
 `search` e `ask` aceitam `--indice flat|ivf|hnsw|ivfpq` e `-k`. O LLM é o
@@ -48,7 +49,15 @@ Limitações da avaliação atual:
 
 - O gabarito (`eval/perguntas.jsonl`, 14 perguntas) foi montado com auxílio de IA,
   e três entradas foram ampliadas depois de ver resultados. Precisa de revisão do grupo.
-- A qualidade das respostas com e sem RAG ainda não é avaliada em lote.
+- As respostas de referência também foram escritas com auxílio de IA, a partir das
+  páginas do manual, e algumas pedem detalhes além do que a pergunta pede.
+- A correção das respostas é feita por um LLM (`gemini-3.7-flash`), de uma família
+  igual à do modelo avaliado, em uma única execução.
+
+`evaluate` responde as 14 perguntas com e sem RAG e corrige cada resposta contra a
+referência, sem informar o modo ao corretor. Com RAG, verifica também se tudo o que
+foi afirmado está nos trechos recuperados. Os números da última execução estão em
+[docs/resultados.md](docs/resultados.md).
 
 ## Uso de IA
 
