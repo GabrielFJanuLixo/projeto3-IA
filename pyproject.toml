@@ -27,6 +27,7 @@ index = "python -m kicks_rag.indexacao"
 search = "python -m kicks_rag.busca"
 ask = "python -m kicks_rag.rag"
 benchmark = "python -m kicks_rag.avaliacao"
+evaluate = "python -m kicks_rag.avaliacao.respostas"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
