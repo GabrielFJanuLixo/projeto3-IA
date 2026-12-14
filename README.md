@@ -4,28 +4,29 @@ Projeto da Unidade III de Inteligência Artificial (UFRN, Prof. Marcelo A. C. Fe
 **Tema 3: LLMs, SLMs, RAG e busca vetorial.**
 
 O sistema responde dúvidas sobre o Nissan Kicks 2024/2025 consultando o manual do
-proprietário (327 páginas) e citando a página usada. O projeto compara quatro
-estratégias de busca vetorial (FLAT, IVF, HNSW e IVF-PQ) e as respostas do modelo
-com e sem RAG.
+proprietário (327 páginas) e citando a página usada. O projeto compara duas
+estratégias de busca vetorial (FLAT e IVF) e as respostas do modelo com e sem RAG.
+O enunciado está em [`enunciado/`](enunciado/).
 
 ## Organização
 
 ```
+enunciado/      enunciado do projeto
 dados/          manual em PDF (os arquivos gerados também ficam aqui, fora do git)
-ingestao/       etapa 1: corta o PDF em trechos
+ingestao/       etapas que rodam uma vez: cortar o PDF e indexar
   chunk.py          extração do texto e chunking
   documento.py      formato de um trecho
-rag/            etapas 2 a 4: indexar, buscar e responder
   indexar.py        gera os embeddings e cria os índices
-  indices.py        índices FAISS: criar, salvar, carregar e consultar
+rag/            etapas que rodam a cada pergunta: buscar e responder
   buscar.py         acha os trechos parecidos com a pergunta
   responder.py      resposta com e sem RAG (os prompts estão aqui)
+  indices.py        índices FAISS: criar, salvar, carregar e consultar
   gemini.py         chamadas à API do Gemini
   leitura.py        lê os trechos e as perguntas
   config.py         caminhos, modelos e parâmetros
 avaliacao/      experimentos
   perguntas.jsonl       14 perguntas, páginas esperadas e respostas de referência
-  avaliar_indices.py    compara os quatro índices
+  avaliar_indices.py    compara os índices FLAT e IVF
   avaliar_respostas.py  corrige as respostas com e sem RAG
   respostas.md          todas as respostas e correções da última execução
 ```
@@ -42,8 +43,8 @@ Consulta:              pergunta → embedding → 5 trechos mais próximos → G
 | Extração e chunking | pypdf por página; trechos de 1400 caracteres com 250 de sobreposição (747 trechos) |
 | Embeddings | `gemini-embedding-2`, 768 dimensões, norma 1 |
 | Índices | FAISS com produto interno (equivale ao cosseno) |
-| IVF / IVF-PQ | 19 grupos; IVF-PQ com 96 subvetores de 4 bits |
-| HNSW | M = 32, efConstruction = 200 |
+| FLAT | busca exata, compara com todos os vetores |
+| IVF | 19 grupos; visita os `nprobe` mais próximos (padrão: 8) |
 | Resposta | `gemini-3.8-flash`, temperatura 0, k = 5 |
 
 ## Como rodar
@@ -65,7 +66,7 @@ poetry run task benchmark                        # compara os índices
 poetry run task evaluate                         # avalia as respostas (mais de 10 min)
 ```
 
-`ask` e `search` aceitam `--indice flat|ivf|hnsw|ivfpq` e `-k`. Os CSVs das
+`ask` e `search` aceitam `--indice flat|ivf` e `-k`. Os CSVs das
 avaliações são gravados em `dados/resultados/`.
 
 ## Resultados
@@ -76,14 +77,14 @@ avaliações são gravados em `dados/resultados/`.
 |---|--:|--:|--:|--:|--:|
 | FLAT | 1,000 | 1,000 | 1,000 | 0,033 | 2241 |
 | IVF (nprobe = 1) | 0,800 | 0,857 | 0,857 | 0,005 | 2304 |
+| IVF (nprobe = 4) | 0,929 | 1,000 | 1,000 | 0,011 | 2304 |
 | IVF (nprobe = 8) | 1,000 | 1,000 | 1,000 | 0,018 | 2304 |
-| HNSW (efSearch = 8) | 0,986 | 1,000 | 1,000 | 0,008 | 2439 |
-| HNSW (efSearch = 16) | 1,000 | 1,000 | 1,000 | 0,011 | 2439 |
-| IVF-PQ (nprobe = 1) | 0,757 | 0,857 | 0,821 | 0,011 | 146 |
-| IVF-PQ (nprobe = 8) | 0,829 | 1,000 | 0,917 | 0,032 | 146 |
+| IVF (nprobe = 16) | 1,000 | 1,000 | 1,000 | 0,031 | 2304 |
 
-A latência é a mediana só da busca, em 1 thread. Para uma base deste tamanho o
-FLAT é suficiente; o IVF-PQ ocupa cerca de 15 vezes menos, com perda de recall.
+A latência é a mediana só da busca, em 1 thread. Com `nprobe` = 8 o IVF devolve o
+mesmo resultado do FLAT em cerca de metade do tempo; visitando um só grupo, é mais
+rápido e perde 20% dos vizinhos. Para uma base deste tamanho a diferença é de
+microssegundos, e o FLAT é suficiente.
 
 ### Respostas com e sem RAG (índice FLAT)
 
@@ -103,7 +104,7 @@ salvo vapor ou vazamento).
 
 ## Limitações
 
-- Amostra pequena: 14 perguntas, e o hit@5 chega a 1,000 em quase todos os índices.
+- Amostra pequena: 14 perguntas, e o hit@5 chega a 1,000 em quase todas as configurações.
 - Perguntas, páginas esperadas e respostas de referência foram elaboradas com auxílio
   de IA; as páginas de três perguntas foram ampliadas após os primeiros resultados.
 - A correção é feita por um modelo da mesma família do avaliado, em uma única execução.

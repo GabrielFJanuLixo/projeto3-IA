@@ -1,6 +1,6 @@
 """ETAPA 3: pergunta -> trechos mais parecidos do manual (sem LLM).
 
-uso: poetry run task search "como trocar o pneu?" [--indice hnsw] [-k 5]
+uso: poetry run task search "como trocar o pneu?" [--indice ivf] [-k 5]
 """
 import argparse
 

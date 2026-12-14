@@ -1,9 +1,7 @@
-"""Os quatro índices FAISS: como são criados, gravados, lidos e consultados.
+"""Os dois índices FAISS: como são criados, gravados, lidos e consultados.
 
 flat    compara a pergunta com todos os vetores (exato, é a referência)
 ivf     agrupa os vetores e procura só nos grupos mais próximos
-hnsw    grafo de vizinhos em camadas
-ivfpq   ivf com os vetores comprimidos
 """
 import hashlib
 import json
@@ -11,37 +9,23 @@ import math
 
 import faiss
 
-from rag.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
-                              HNSW_M, IVF_NPROBE, MODELO_EMBEDDING, PQ_M)
+from rag.config import DIMENSAO, DIR_INDICE, IVF_NPROBE, MODELO_EMBEDDING
 
-TIPOS = ("flat", "ivf", "hnsw", "ivfpq")
-IP = faiss.METRIC_INNER_PRODUCT
+TIPOS = ("flat", "ivf")
 
 
-def parametros_ivf(n):
-    """nlist ~ sqrt(n); nbits do PQ limitado pelo que dá para treinar (39 pontos por centróide)."""
-    nlist = max(1, min(int(math.sqrt(n)), n // 39))
-    nbits = max(4, min(8, int(math.log2(max(n / 39, 1)))))
-    return nlist, nbits
+def numero_de_grupos(n):
+    """nlist ~ sqrt(n), com pelo menos 39 vetores de treino por grupo."""
+    return max(1, min(int(math.sqrt(n)), n // 39))
 
 
 def construir(tipo, vetores):
     n, d = vetores.shape
-    nlist, nbits = parametros_ivf(n)
     if tipo == "flat":
         indice = faiss.IndexFlatIP(d)
-    elif tipo == "hnsw":
-        indice = faiss.IndexHNSWFlat(d, HNSW_M, IP)
-        indice.hnsw.efConstruction = HNSW_EF_CONSTRUCTION
-        indice.hnsw.efSearch = HNSW_EF_SEARCH
-    elif tipo in ("ivf", "ivfpq"):
-        quantizador = faiss.IndexFlatIP(d)
-        if tipo == "ivf":
-            indice = faiss.IndexIVFFlat(quantizador, d, nlist, IP)
-        else:
-            if n < 2**nbits:
-                raise SystemExit(f"IVF-PQ precisa de pelo menos {2**nbits} chunks, há {n}")
-            indice = faiss.IndexIVFPQ(quantizador, d, nlist, PQ_M, nbits, IP)
+    elif tipo == "ivf":
+        nlist = numero_de_grupos(n)
+        indice = faiss.IndexIVFFlat(faiss.IndexFlatIP(d), d, nlist, faiss.METRIC_INNER_PRODUCT)
         indice.train(vetores)
         indice.nprobe = min(IVF_NPROBE, nlist)
     else:

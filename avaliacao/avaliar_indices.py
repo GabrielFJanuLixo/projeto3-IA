@@ -1,4 +1,4 @@
-"""AVALIAÇÃO 1: compara FLAT, IVF, HNSW e IVF-PQ.
+"""AVALIAÇÃO 1: compara os índices FLAT e IVF.
 
 recall@k : quanto dos k vizinhos exatos (FLAT) o índice aproximado recupera
 hit@k    : fração das perguntas com alguma página esperada nos k primeiros
@@ -22,17 +22,8 @@ from rag.leitura import carregar_chunks, carregar_perguntas
 REPETICOES = 200
 VARIACOES = {
     "flat": [None],
-    "ivf": [1, 4, 8, 16],      # nprobe
-    "hnsw": [8, 16, 64, 128],  # efSearch
-    "ivfpq": [1, 4, 8, 16],    # nprobe
+    "ivf": [1, 4, 8, 16],  # nprobe (grupos visitados)
 }
-
-
-def ajustar(tipo, indice, valor):
-    if tipo == "hnsw":
-        indice.hnsw.efSearch = valor
-    elif tipo != "flat":
-        indice.nprobe = min(valor, indice.nlist)
 
 
 def medir_latencia(indice, consultas, k):
@@ -85,9 +76,10 @@ def main():
     for tipo, valores in VARIACOES.items():
         indice = indices.carregar(tipo, chunks)
         for valor in valores:
-            ajustar(tipo, indice, valor)
+            if valor is not None:
+                indice.nprobe = min(valor, indice.nlist)
             achados = indice.search(consultas, k)[1]
-            parametro = "" if valor is None else f"{'efSearch' if tipo == 'hnsw' else 'nprobe'}={valor}"
+            parametro = "" if valor is None else f"nprobe={valor}"
             linhas.append({
                 "indice": tipo, "parametro": parametro,
                 **medir_qualidade(achados, exatos, perguntas, chunks, k),

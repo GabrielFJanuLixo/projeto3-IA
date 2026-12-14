@@ -23,7 +23,7 @@ package-mode = false
 
 [tool.taskipy.tasks]
 ingest = "python -m ingestao.chunk"
-index = "python -m rag.indexar"
+index = "python -m ingestao.indexar"
 search = "python -m rag.buscar"
 ask = "python -m rag.responder"
 benchmark = "python -m avaliacao.avaliar_indices"

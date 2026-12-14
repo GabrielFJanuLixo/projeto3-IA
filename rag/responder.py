@@ -1,6 +1,6 @@
 """ETAPA 4: pergunta -> resposta do Gemini, com e sem os trechos do manual.
 
-uso: poetry run task ask "qual óleo usar no motor?" [--indice hnsw] [-k 5]
+uso: poetry run task ask "qual óleo usar no motor?" [--indice ivf] [-k 5]
 """
 import argparse
 import time

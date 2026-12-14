@@ -23,9 +23,5 @@ TAMANHO_LOTE = 100                # textos por chamada de embedding
 # Busca
 K_PADRAO = 5  # quantos trechos são recuperados
 
-# Índices
-HNSW_M = 32
-HNSW_EF_CONSTRUCTION = 200
-HNSW_EF_SEARCH = 64
-IVF_NPROBE = 8
-PQ_M = 96  # subvetores; precisa dividir DIMENSAO
+# Índice IVF
+IVF_NPROBE = 8  # quantos grupos são visitados em cada busca
