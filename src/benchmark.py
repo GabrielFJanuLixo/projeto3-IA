@@ -1,0 +1,95 @@
+"""Compara FLAT, IVF, HNSW e IVF-PQ: qualidade da recuperação e latência.
+
+recall@k : quanto dos k vizinhos exatos (FLAT) o índice aproximado recupera
+hit@k    : fração das perguntas com alguma página esperada nos k primeiros
+mrr      : 1/posição do primeiro acerto, na média
+latência : mediana por consulta, só a busca (sem o embedding), 1 thread
+
+uso: python src/benchmark.py [-k 5]
+"""
+import argparse
+import csv
+import json
+import time
+
+import faiss
+import numpy as np
+
+import chunks as modulo_chunks
+import indices
+from config import DIR_RESULTADOS, PERGUNTAS
+from gemini import embed_consulta
+
+REPETICOES = 200
+VARIACOES = {
+    "flat": [None],
+    "ivf": [1, 4, 8, 16],      # nprobe
+    "hnsw": [8, 16, 64, 128],  # efSearch
+    "ivfpq": [1, 4, 8, 16],    # nprobe
+}
+
+
+def ajustar(tipo, indice, valor):
+    if tipo == "hnsw":
+        indice.hnsw.efSearch = valor
+    elif tipo != "flat":
+        indice.nprobe = min(valor, indice.nlist)
+
+
+def medir(indice, consultas, k):
+    tempos = []
+    for _ in range(REPETICOES):
+        for q in consultas:
+            t0 = time.perf_counter()
+            indice.search(q[None], k)
+            tempos.append(time.perf_counter() - t0)
+    return float(np.median(tempos) * 1000)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("-k", type=int, default=5)
+    k = ap.parse_args().k
+    faiss.omp_set_num_threads(1)
+
+    chunks = modulo_chunks.carregar()
+    perguntas = [json.loads(l) for l in PERGUNTAS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    consultas = np.vstack([embed_consulta(p["pergunta"]) for p in perguntas])
+    exatos = indices.carregar("flat", chunks).search(consultas, k)[1]
+
+    linhas = []
+    for tipo, valores in VARIACOES.items():
+        indice = indices.carregar(tipo, chunks)
+        for valor in valores:
+            ajustar(tipo, indice, valor)
+            achados = indice.search(consultas, k)[1]
+            recall, hit, mrr = [], [], []
+            for p, a, e in zip(perguntas, achados, exatos):
+                recall.append(len(set(a) & set(e)) / k)
+                posicao = next((n for n, i in enumerate(a, 1)
+                                if i >= 0 and chunks[i]["page"] in p["paginas"]), None)
+                hit.append(posicao is not None)
+                mrr.append(1 / posicao if posicao else 0)
+            parametro = "" if valor is None else f"{'efSearch' if tipo == 'hnsw' else 'nprobe'}={valor}"
+            linhas.append({
+                "indice": tipo, "parametro": parametro,
+                f"recall@{k}": round(float(np.mean(recall)), 3),
+                f"hit@{k}": round(float(np.mean(hit)), 3),
+                "mrr": round(float(np.mean(mrr)), 3),
+                "latencia_ms": round(medir(indice, consultas, k), 4),
+                "tamanho_kb": round(faiss.serialize_index(indice).nbytes / 1024),
+            })
+
+    DIR_RESULTADOS.mkdir(exist_ok=True)
+    with (DIR_RESULTADOS / "benchmark.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=linhas[0])
+        w.writeheader()
+        w.writerows(linhas)
+    print(f"{len(chunks)} chunks, {len(perguntas)} perguntas, k={k}")
+    print("  ".join(f"{c:>11}" for c in linhas[0]))
+    for linha in linhas:
+        print("  ".join(f"{v!s:>11}" for v in linha.values()))
+
+
+if __name__ == "__main__":
+    main()

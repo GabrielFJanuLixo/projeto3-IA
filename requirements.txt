@@ -1,0 +1,5 @@
+google-genai==3.9.0
+faiss-cpu==1.16.1
+numpy==2.5.5
+pymupdf==2.2
+python-dotenv==1.2.4
