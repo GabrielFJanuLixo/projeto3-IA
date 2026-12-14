@@ -48,7 +48,10 @@ def embed_textos(textos):
 def embed_normalizados(textos):
     """Normaliza os vetores para usar produto interno como similaridade cosseno."""
     vetores = np.array(embed_textos(textos), dtype="float32")
-    return vetores / np.linalg.norm(vetores, axis=1, keepdims=True)
+    normas = np.linalg.norm(vetores, axis=1, keepdims=True)
+    if vetores.shape != (len(textos), DIMENSAO) or not np.isfinite(vetores).all() or (normas == 0).any():
+        raise ValueError("A API retornou embeddings inválidos.")
+    return vetores / normas
 
 
 def gerar(prompt):

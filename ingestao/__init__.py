@@ -1,1 +1,1 @@
-"""Extração de documentos e leitura/gravação dos chunks."""
+"""Preparação dos documentos, chunks, embeddings e índices vetoriais."""

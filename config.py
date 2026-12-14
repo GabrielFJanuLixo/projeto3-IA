@@ -20,10 +20,14 @@ MODELO_JUIZ = "gemini-3.7-flash"  # corrige as respostas na avaliação
 DIMENSAO = 768                    # tamanho de cada vetor
 TAMANHO_LOTE = 100                # textos por chamada de embedding
 
+# Chunking (caracteres)
+TAMANHO_CHUNK = 1400
+SOBREPOSICAO_CHUNK = 250
+
 # Busca
 K_PADRAO = 5  # quantos trechos são recuperados
 
 # Índice IVF
 IVF_NPROBE = 8  # quantos grupos são visitados em cada busca
 
-TIPOS_INDICE = ("flat", "ivf")
+ESTRATEGIAS_BUSCA = ("flat", "ivf")

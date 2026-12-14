@@ -6,7 +6,7 @@ import time
 import faiss
 import numpy as np
 
-from config import DIMENSAO, DIR_INDICE, IVF_NPROBE, MODELO_EMBEDDING, TAMANHO_LOTE, TIPOS_INDICE
+from config import DIMENSAO, DIR_INDICE, IVF_NPROBE, MODELO_EMBEDDING, TAMANHO_LOTE, ESTRATEGIAS_BUSCA
 from integracoes import indices as repositorio
 from integracoes.gemini import embed_normalizados
 
@@ -46,17 +46,17 @@ def numero_de_grupos(n):
     return max(1, min(int(math.sqrt(n)), n // 39))
 
 
-def construir(tipo, vetores):
+def construir(estrategia, vetores):
     n, d = vetores.shape
-    if tipo == "flat":
+    if estrategia == "flat":
         indice = faiss.IndexFlatIP(d)
-    elif tipo == "ivf":
+    elif estrategia == "ivf":
         nlist = numero_de_grupos(n)
         indice = faiss.IndexIVFFlat(faiss.IndexFlatIP(d), d, nlist, faiss.METRIC_INNER_PRODUCT)
         indice.train(vetores)
         indice.nprobe = min(IVF_NPROBE, nlist)
     else:
-        raise ValueError(tipo)
+        raise ValueError(estrategia)
     indice.add(vetores)
     return indice
 
@@ -65,13 +65,13 @@ def indexar(chunks):
     vetores = embed_documentos(chunks)
     prontos = {}
     medidas = []
-    for tipo in TIPOS_INDICE:
+    for estrategia in ESTRATEGIAS_BUSCA:
         inicio = time.perf_counter()
-        prontos[tipo] = construir(tipo, vetores)
+        prontos[estrategia] = construir(estrategia, vetores)
         medidas.append({
-            "indice": tipo,
+            "estrategia": estrategia,
             "tempo_ms": (time.perf_counter() - inicio) * 1000,
-            "tamanho_kb": faiss.serialize_index(prontos[tipo]).nbytes / 1024,
+            "tamanho_kib": faiss.serialize_index(prontos[estrategia]).nbytes / 1024,
         })
     repositorio.salvar(prontos, chunks)
     return medidas

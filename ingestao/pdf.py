@@ -7,6 +7,7 @@ from pypdf import PdfReader
 from pypdf.generic import Destination
 from pypdf.types import OutlineType
 
+from config import TAMANHO_CHUNK, SOBREPOSICAO_CHUNK
 from esquemas.documento import DocumentChunk, PageMetadata, Topic
 
 
@@ -76,8 +77,8 @@ def _iter_page_metadata(reader: PdfReader) -> Iterator[PageMetadata]:
 def extract_chunks_from_pdf(path: Path) -> list[DocumentChunk]:
     """Split text by page and attach document, page, and outline metadata."""
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1400,
-        chunk_overlap=250,
+        chunk_size=TAMANHO_CHUNK,
+        chunk_overlap=SOBREPOSICAO_CHUNK,
     )
     chunks: list[DocumentChunk] = []
 

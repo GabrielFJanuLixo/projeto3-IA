@@ -29,8 +29,8 @@ def criar_indices(args):
     from ingestao.chunks import carregar_chunks
 
     for medida in indexar(carregar_chunks()):
-        print(f"{medida['indice']:6s} construído em {medida['tempo_ms']:8.1f} ms | "
-              f"{medida['tamanho_kb']:8.0f} KB")
+        print(f"{medida['estrategia']:6s} construído em {medida['tempo_ms']:8.1f} ms | "
+              f"{medida['tamanho_kib']:8.0f} KiB")
     print(f"índices salvos em {DIR_INDICE}")
 
 
