@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from kicks_rag.ingestao.chunk_splitter import extract_chunks_from_pdf
+from src.kicks_rag.ingestao.chunk import extract_chunks_from_pdf
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 

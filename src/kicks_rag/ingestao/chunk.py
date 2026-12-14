@@ -81,8 +81,8 @@ def _iter_page_metadata(reader: PdfReader) -> Iterator[PageMetadata]:
 def extract_chunks_from_pdf(path: Path) -> list[DocumentChunk]:
     """Split text by page and attach document, page, and outline metadata."""
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=800,
-        chunk_overlap=150,
+        chunk_size=1400,
+        chunk_overlap=250,
     )
     chunks: list[DocumentChunk] = []
 
