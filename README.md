@@ -10,26 +10,59 @@ O enunciado está em [`enunciado/`](enunciado/).
 
 ## Organização
 
+A ingestão prepara a base vetorial; a busca consulta a base pronta. Cada pacote
+executável tem seu próprio `__main__.py` para os argumentos e a saída no terminal.
+
 ```
-enunciado/      enunciado do projeto
-dados/          manual em PDF (os arquivos gerados também ficam aqui, fora do git)
-ingestao/       etapas que rodam uma vez: cortar o PDF e indexar
-  chunk.py          extração do texto e chunking
-  documento.py      formato de um trecho
-  indexar.py        gera os embeddings e cria os índices
-rag/            etapas que rodam a cada pergunta: buscar e responder
-  buscar.py         acha os trechos parecidos com a pergunta
-  responder.py      resposta com e sem RAG (os prompts estão aqui)
-  indices.py        índices FAISS: criar, salvar, carregar e consultar
-  gemini.py         chamadas à API do Gemini
-  leitura.py        lê os trechos e as perguntas
-  config.py         caminhos, modelos e parâmetros
-avaliacao/      experimentos
-  perguntas.jsonl       14 perguntas, páginas esperadas e respostas de referência
-  avaliar_indices.py    compara os índices FLAT e IVF
-  avaliar_respostas.py  corrige as respostas com e sem RAG
-  respostas.md          todas as respostas e correções da última execução
+config.py              caminhos, modelos e parâmetros
+ingestao/
+  __main__.py              comandos chunks e indexar
+  pdf.py                   extração do texto, tópicos e chunking por página
+  chunks.py                gravação, leitura e normalização dos chunks JSON
+  embeddings.py            embeddings dos documentos em lotes
+  cache.py                 persistência do cache de embeddings em NPZ
+  indices.py               construção dos índices FAISS FLAT e IVF
+  indexacao.py              coordenação dos embeddings e criação dos índices
+busca/
+  __main__.py              comando de busca
+  embeddings.py            preparação do embedding da pergunta
+  recuperacao.py            consulta aos índices e recuperação dos chunks
+rag/
+  __main__.py              comando de perguntas e respostas
+  responder.py             prompts e geração de respostas com e sem RAG
+avaliacao/
+  __main__.py              comandos indices e respostas
+  indices.py               métricas e comparação dos índices FLAT e IVF
+  respostas.py             correção e fidelidade das respostas
+  relatorios.py            CSV, Markdown e apresentação dos resultados
+  leitura.py               leitura das perguntas dos experimentos
+  perguntas.jsonl          perguntas, páginas esperadas e referências
+  respostas.md             respostas e correções da última execução
+integracoes/
+  gemini.py                conexão, tentativas e chamadas à API
+  embeddings.py            geração e normalização de vetores compartilhada
+  indices.py               gravação, carregamento e validação dos índices FAISS
+esquemas/
+  documento.py             modelos de chunks, páginas e tópicos
+  avaliacao.py             modelos de correção e fidelidade
+dados/                 manual em PDF e arquivos gerados
+enunciado/             enunciado do projeto
 ```
+
+A ingestão usa a persistência compartilhada para salvar os índices; a busca, o
+RAG e a avaliação usam essa mesma integração para carregar os índices prontos.
+A geração de vetores normalizados é compartilhada entre documentos e perguntas.
+
+Os comandos Taskipy apontam para os pontos de entrada dos pacotes:
+
+| Task | Comando |
+|---|---|
+| `ingest` | `python -m ingestao chunks` |
+| `index` | `python -m ingestao indexar` |
+| `search` | `python -m busca` |
+| `ask` | `python -m rag` |
+| `benchmark` | `python -m avaliacao indices` |
+| `evaluate` | `python -m avaliacao respostas` |
 
 ## Como funciona
 

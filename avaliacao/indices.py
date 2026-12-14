@@ -1,25 +1,16 @@
-"""AVALIAÇÃO 1: compara os índices FLAT e IVF.
-
-recall@k : quanto dos k vizinhos exatos (FLAT) o índice aproximado recupera
-hit@k    : fração das perguntas com alguma página esperada nos k primeiros
-mrr      : 1/posição do primeiro acerto, na média
-latência : mediana por consulta, só a busca (sem o embedding), 1 thread
-
-uso: poetry run task benchmark [-k 5]
-"""
-import argparse
-import csv
+"""Métricas e experimento de comparação da recuperação FLAT e IVF."""
 import time
 
 import faiss
 import numpy as np
 
-from rag import indices
-from rag.config import DIR_RESULTADOS, K_PADRAO
-from rag.gemini import embed_consulta
-from rag.leitura import carregar_chunks, carregar_perguntas
+from integracoes import indices as repositorio
+from busca.embeddings import embed_consulta
+
 
 REPETICOES = 200
+
+
 VARIACOES = {
     "flat": [None],
     "ivf": [1, 4, 8, 16],  # nprobe (grupos visitados)
@@ -50,31 +41,15 @@ def medir_qualidade(achados, exatos, perguntas, chunks, k):
             "mrr": round(float(np.mean(mrr)), 3)}
 
 
-def salvar_e_imprimir(linhas):
-    DIR_RESULTADOS.mkdir(parents=True, exist_ok=True)
-    with (DIR_RESULTADOS / "benchmark.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=linhas[0])
-        w.writeheader()
-        w.writerows(linhas)
-    print("  ".join(f"{c:>11}" for c in linhas[0]))
-    for linha in linhas:
-        print("  ".join(f"{v!s:>11}" for v in linha.values()))
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("-k", type=int, default=K_PADRAO)
-    k = ap.parse_args().k
+def comparar_indices(chunks, perguntas, k):
     faiss.omp_set_num_threads(1)
 
-    chunks = carregar_chunks()
-    perguntas = carregar_perguntas()
     consultas = np.vstack([embed_consulta(p["pergunta"]) for p in perguntas])
-    exatos = indices.carregar("flat", chunks).search(consultas, k)[1]
+    exatos = repositorio.carregar("flat", chunks).search(consultas, k)[1]
 
     linhas = []
     for tipo, valores in VARIACOES.items():
-        indice = indices.carregar(tipo, chunks)
+        indice = repositorio.carregar(tipo, chunks)
         for valor in valores:
             if valor is not None:
                 indice.nprobe = min(valor, indice.nlist)
@@ -87,9 +62,4 @@ def main():
                 "tamanho_kb": round(faiss.serialize_index(indice).nbytes / 1024),
             })
 
-    print(f"{len(chunks)} chunks, {len(perguntas)} perguntas, k={k}")
-    salvar_e_imprimir(linhas)
-
-
-if __name__ == "__main__":
-    main()
+    return linhas

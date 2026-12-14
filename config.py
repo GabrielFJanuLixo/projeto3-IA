@@ -5,7 +5,7 @@ Para mudar um experimento, mude aqui.
 from pathlib import Path
 
 # Caminhos
-RAIZ = Path(__file__).resolve().parents[1]
+RAIZ = Path(__file__).resolve().parent
 DIR_PDF = RAIZ / "dados"                        # PDFs de entrada
 DIR_CHUNKS = RAIZ / "dados" / "chunks"          # saída da ingestão
 DIR_INDICE = RAIZ / "dados" / "indices"         # índices e cache de embeddings
@@ -25,3 +25,5 @@ K_PADRAO = 5  # quantos trechos são recuperados
 
 # Índice IVF
 IVF_NPROBE = 8  # quantos grupos são visitados em cada busca
+
+TIPOS_INDICE = ("flat", "ivf")

@@ -1,8 +1,9 @@
-"""Lê os arquivos de entrada: os chunks da ingestão e as perguntas de avaliação."""
+"""Leitura, gravação e normalização dos chunks em JSON."""
 import json
+from pathlib import Path
 
-from ingestao.documento import DocumentChunk, Topic
-from rag.config import DIR_CHUNKS, PERGUNTAS
+from config import DIR_CHUNKS
+from esquemas.documento import DocumentChunk, Topic
 
 
 def _titulos(topicos: list[Topic]) -> list[str]:
@@ -40,7 +41,7 @@ def carregar_chunks(pasta=DIR_CHUNKS) -> list[dict]:
     return chunks
 
 
-def carregar_perguntas() -> list[dict]:
-    """Devolve [{pergunta, paginas, referencia}] de avaliacao/perguntas.jsonl."""
-    linhas = PERGUNTAS.read_text(encoding="utf-8").splitlines()
-    return [json.loads(l) for l in linhas if l.strip()]
+def salvar_chunks(chunks: list[DocumentChunk], destino: Path) -> None:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    registros = [chunk.model_dump() for chunk in chunks]
+    destino.write_text(json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf-8")
