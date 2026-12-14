@@ -5,7 +5,7 @@ import math
 
 import faiss
 
-from config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
+from kicks_rag.indexacao.config import (DIMENSAO, DIR_INDICE, HNSW_EF_CONSTRUCTION, HNSW_EF_SEARCH,
                     HNSW_M, IVF_NPROBE, MODELO_EMBEDDING, PQ_M)
 
 TIPOS = ("flat", "ivf", "hnsw", "ivfpq")
@@ -46,7 +46,7 @@ def construir(tipo, vetores):
 
 def assinatura(chunks):
     """Muda se os chunks mudarem, para nunca consultar um índice velho."""
-    base = json.dumps([[c["id"], c["text"]] for c in chunks], ensure_ascii=False)
+    base = json.dumps([[c["id"], c["text"], c["section"]] for c in chunks], ensure_ascii=False)
     return hashlib.sha1(base.encode()).hexdigest()
 
 
@@ -62,10 +62,10 @@ def salvar(indices, chunks):
 def carregar(tipo, chunks):
     meta_path = DIR_INDICE / "meta.json"
     if not meta_path.exists():
-        raise SystemExit("Índice não encontrado. Rode: python src/indexar.py")
+        raise SystemExit("Índice não encontrado. Rode: poetry run task index")
     meta = json.loads(meta_path.read_text())
     if (meta["assinatura"], meta["modelo"], meta["dimensao"]) != (assinatura(chunks), MODELO_EMBEDDING, DIMENSAO):
-        raise SystemExit("Índice desatualizado. Rode: python src/indexar.py")
+        raise SystemExit("Índice desatualizado. Rode: poetry run task index")
     return faiss.read_index(str(DIR_INDICE / f"{tipo}.faiss"))
 
 

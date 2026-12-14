@@ -1,4 +1,4 @@
-"""Chamadas à API do Gemini (embeddings e LLM), com cache e retry."""
+"""Embeddings do Gemini, com cache e retry."""
 import hashlib
 import os
 import time
@@ -9,7 +9,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import errors, types
 
-from config import DIMENSAO, DIR_INDICE, MODELO_EMBEDDING, MODELO_LLM, RAIZ, TAMANHO_LOTE
+from kicks_rag.indexacao.config import (DIMENSAO, DIR_INDICE, MODELO_EMBEDDING,
+                                        RAIZ, TAMANHO_LOTE)
 
 CACHE = DIR_INDICE / "cache_embeddings.npz"
 
@@ -68,9 +69,3 @@ def embed_documentos(chunks):
 def embed_consulta(pergunta):
     return _embed([f"task: question answering | query: {pergunta}"])
 
-
-def gerar(prompt):
-    r = com_retry(lambda: cliente().models.generate_content(
-        model=MODELO_LLM, contents=prompt,
-        config=types.GenerateContentConfig(temperature=0)))
-    return r.text

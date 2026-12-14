@@ -1,15 +1,15 @@
-"""Lê data/chunks.jsonl, gera os embeddings e cria os quatro índices.
+"""Gera os embeddings dos chunks e cria os quatro índices.
 
-uso: python src/indexar.py
+uso: poetry run task index
 """
 import time
 
 import faiss
 
-import chunks as modulo_chunks
-import indices
-from config import DIR_INDICE
-from gemini import embed_documentos
+from kicks_rag.indexacao import chunks as modulo_chunks
+from kicks_rag.indexacao import indices
+from kicks_rag.indexacao.config import DIR_INDICE
+from kicks_rag.indexacao.embeddings import embed_documentos
 
 
 def main():

@@ -1,10 +1,9 @@
-.env
 .venv/
 __pycache__/
-*.pyc
-.DS_Store
-# manual (grande) e artefatos regeneraveis
-*.pdf
-data/
-index/
-results/
+*.py[cod]
+.env
+.pytest_cache/
+.ruff_cache/
+dados/processados/
+dados/chunks/
+dados/indices/
